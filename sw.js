@@ -1,4 +1,4 @@
-const CACHE = "tunelab-v1";
+const CACHE = "tunelab-v2";
 const ASSETS = [
   "./",
   "./index.html",
