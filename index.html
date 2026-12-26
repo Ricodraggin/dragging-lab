@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#111522">
+  <meta name="description" content="TuneLab Studio - a pocket multitrack music studio">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <title>TuneLab Studio</title>
+  <style>
+    :root{color-scheme:dark;--bg:#0d111b;--panel:#171e2d;--panel2:#202a3d;--line:#303b52;--text:#f5f7ff;--muted:#9ba8bf;--purple:#9c7bff;--cyan:#4bd5d0;--red:#ff667d}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px system-ui,-apple-system,Segoe UI,sans-serif;padding-bottom:env(safe-area-inset-bottom)}
+    button,input{font:inherit}button{border:0;border-radius:12px;padding:11px 14px;background:var(--panel2);color:var(--text);font-weight:650;cursor:pointer}button:disabled{opacity:.4;cursor:not-allowed}.primary{background:var(--purple);color:#100d1d}.record{background:#a52e49}.shell{max-width:980px;margin:auto;padding:14px}.top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 2px 16px}.brand{font-size:23px;font-weight:850;letter-spacing:-.8px}.brand span{color:var(--purple)}.pill{font-size:11px;color:#b9a9ff;border:1px solid #594b89;border-radius:30px;padding:5px 9px}.toolbar{display:flex;gap:8px;flex-wrap:wrap}.hero{background:linear-gradient(135deg,#24203d,#172638);border:1px solid #3a365c;border-radius:18px;padding:16px;margin-bottom:13px}.hero h1{font-size:20px;margin:0 0 5px}.hero p{margin:0;color:#bdc6d8;font-size:13px}.transport{display:flex;align-items:center;gap:9px;flex-wrap:wrap;background:var(--panel);border:1px solid var(--line);padding:12px;border-radius:16px;margin-bottom:13px}.transport button{min-width:46px}.tempo{margin-left:auto;display:flex;align-items:center;gap:7px;color:var(--muted);font-size:12px}.tempo input{width:65px;background:#0d1320;color:white;border:1px solid var(--line);border-radius:8px;padding:7px}.sectionhead{display:flex;justify-content:space-between;align-items:center;margin:18px 2px 9px}.sectionhead h2{font-size:15px;margin:0}.tracks{display:grid;gap:10px}.track{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px;min-width:0}.tracktop{display:flex;align-items:center;gap:8px}.trackname{font-weight:750;min-width:0;flex:1}.trackname input{width:100%;background:transparent;color:var(--text);border:0;border-bottom:1px solid transparent;font-weight:750;outline:none}.trackname input:focus{border-color:var(--purple)}.tag{font-size:10px;color:var(--muted);background:#263147;padding:4px 7px;border-radius:20px}.wave{height:42px;margin:10px 0;background:repeating-linear-gradient(90deg,#28344b 0 2px,transparent 2px 7px);border-radius:8px;position:relative;overflow:hidden}.wave:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,#9c7bff55,transparent);opacity:.8}.wave.empty{background:#131a28;border:1px dashed #3b4962}.wave.empty:after{display:none}.controls{display:grid;grid-template-columns:1fr 1fr;gap:10px}.control label{display:flex;justify-content:space-between;color:var(--muted);font-size:11px;margin-bottom:5px}.control input{width:100%;accent-color:var(--purple)}.trackbuttons{display:flex;gap:7px;margin-top:10px}.trackbuttons button{font-size:12px;padding:8px 10px}.muted{color:var(--muted)}.empty{text-align:center;padding:26px 14px;border:1px dashed #3b4962;border-radius:16px;color:var(--muted);background:#111827}.bottomnote{font-size:11px;color:#8491a8;text-align:center;padding:22px 10px}.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#f5f3ff;color:#171326;padding:10px 15px;border-radius:30px;font-size:13px;font-weight:700;box-shadow:0 8px 30px #0008;display:none;z-index:5}.meter{height:4px;background:#303b52;border-radius:9px;overflow:hidden;margin-top:10px}.meter i{display:block;width:0;height:100%;background:var(--cyan)}.installhint{font-size:12px;color:var(--muted);line-height:1.5;margin-top:8px}
+    @media(min-width:700px){.shell{padding:22px}.track{padding:15px}.controls{grid-template-columns:1fr 1fr 1fr}.hero{padding:20px}}
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header class="top">
+      <div><div class="brand">Tune<span>Lab</span> Studio</div><div class="muted" style="font-size:11px">MOBILE MULTITRACK WORKSPACE</div></div>
+      <span class="pill">BETA · LOCAL PROJECT</span>
+    </header>
+
+    <section class="hero"><h1>Make something that sounds like you.</h1><p>Record, import, layer and tune audio right in your browser. Your project stays on this device.</p></section>
+
+    <div class="transport">
+      <button id="playBtn" class="primary" aria-label="Play">▶</button>
+      <button id="stopBtn" aria-label="Stop">■</button>
+      <button id="recordBtn" class="record" aria-label="Record">● Record</button>
+      <button id="addBtn">＋ Add track</button>
+      <button id="importBtn">⇧ Import audio</button>
+      <div class="tempo">BPM <input id="bpm" type="number" min="40" max="240" value="120"></div>
+      <input id="fileInput" type="file" accept="audio/*" multiple hidden>
+    </div>
+
+    <div class="sectionhead"><h2>TRACKS <span id="trackCount" class="muted">0</span></h2><button id="saveBtn">Save project</button></div>
+    <div id="tracks" class="tracks"><div class="empty" id="empty">No tracks yet. Add a track, import audio, or record a new take.</div></div>
+    <div class="meter"><i id="meterFill"></i></div>
+    <p class="installhint">Tip: On Android, open this page in Chrome, tap ⋮, then choose <b>Install app</b> or <b>Add to Home screen</b>. For offline use, open it once while online.</p>
+    <div class="bottomnote">TuneLab Studio is an original music-making app. Audio is processed locally in your browser.</div>
+  </div>
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const $ = s => document.querySelector(s);
+    let audioCtx=null, tracks=[], sources=[], mediaRecorder=null, recChunks=[], recStream=null;
+    let playing=false, fileTarget=null;
+    const dbName="tunelab-db";
+
+    function toast(msg){
+      const el=$("#toast");
+      el.textContent=msg; el.style.display="block";
+      clearTimeout(toast.timer);
+      toast.timer=setTimeout(()=>el.style.display="none",2200);
+    }
+    function ctx(){
+      if(!audioCtx) audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+      if(audioCtx.state==="suspended") audioCtx.resume();
+      return audioCtx;
+    }
+    function uid(){return "t"+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
+    function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+    function fmt(n){return Math.floor(n/60)+":"+String(Math.floor(n%60)).padStart(2,"0")}
+    function addTrack(name="Audio track",buffer=null){
+      const tr={id:uid(),name,buffer,detune:0,volume:1,pan:0,mute:false};
+      tracks.push(tr); render(); return tr;
+    }
+    function render(){
+      $("#trackCount").textContent=tracks.length;
+      $("#empty").style.display=tracks.length?"none":"block";
+      const host=$("#tracks");
+      host.querySelectorAll(".track").forEach(node=>node.remove());
+      tracks.forEach((tr,i)=>{
+        const el=document.createElement("section");
+        el.className="track"; el.dataset.id=tr.id;
+        el.innerHTML=`<div class="tracktop"><span class="tag">${String(i+1).padStart(2,"0")}</span><div class="trackname"><input aria-label="Track name" value="${esc(tr.name)}"></div><span class="tag">${tr.buffer?fmt(tr.buffer.duration):"EMPTY"}</span></div>
+          <div class="wave ${tr.buffer?"":"empty"}"></div>
+          <div class="controls">
+            <div class="control"><label><span>DETUNE</span><b class="detuneVal">${tr.detune>0?"+":""}${tr.detune} cents</b></label><input class="detune" type="range" min="-1200" max="1200" step="1" value="${tr.detune}"></div>
+            <div class="control"><label><span>VOLUME</span><b class="volVal">${Math.round(tr.volume*100)}%</b></label><input class="volume" type="range" min="0" max="1.5" step=".01" value="${tr.volume}"></div>
+            <div class="control"><label><span>PAN</span><b class="panVal">${tr.pan===0?"CENTER":tr.pan<0?"L "+Math.round(-tr.pan*100):"R "+Math.round(tr.pan*100)}</b></label><input class="pan" type="range" min="-1" max="1" step=".01" value="${tr.pan}"></div>
+          </div>
+          <div class="trackbuttons"><button class="mute">${tr.mute?"Unmute":"Mute"}</button><button class="importOne">Replace audio</button><button class="delete">Delete</button></div>`;
+        el.querySelector(".trackname input").addEventListener("change",e=>tr.name=e.target.value||"Audio track");
+        el.querySelector(".detune").addEventListener("input",e=>{tr.detune=+e.target.value;el.querySelector(".detuneVal").textContent=(tr.detune>0?"+":"")+tr.detune+" cents"});
+        el.querySelector(".volume").addEventListener("input",e=>{tr.volume=+e.target.value;el.querySelector(".volVal").textContent=Math.round(tr.volume*100)+"%"});
+        el.querySelector(".pan").addEventListener("input",e=>{tr.pan=+e.target.value;el.querySelector(".panVal").textContent=tr.pan===0?"CENTER":tr.pan<0?"L "+Math.round(-tr.pan*100):"R "+Math.round(tr.pan*100)});
+        el.querySelector(".mute").onclick=()=>{tr.mute=!tr.mute;el.querySelector(".mute").textContent=tr.mute?"Unmute":"Mute"};
+        el.querySelector(".delete").onclick=()=>{stop();tracks=tracks.filter(x=>x.id!==tr.id);render()};
+        el.querySelector(".importOne").onclick=()=>{fileTarget=tr.id;$("#fileInput").click()};
+        host.appendChild(el);
+      });
+    }
+    async function decode(file){const bytes=await file.arrayBuffer();return ctx().decodeAudioData(bytes)}
+    async function loadFiles(files,target=null){
+      for(const file of files){
+        try{
+          const buffer=await decode(file);
+          const tr=target?tracks.find(t=>t.id===target):null;
+          if(tr){tr.buffer=buffer;tr.name=file.name.replace(/\.[^.]+$/,"");target=null}else addTrack(file.name.replace(/\.[^.]+$/,""),buffer);
+        }catch(e){toast("Could not read "+file.name)}
+      }
+      render();
+    }
+    function stop(){
+      sources.forEach(source=>{try{source.stop()}catch(e){}});
+      sources=[]; playing=false; $("#playBtn").textContent="▶";
+    }
+    function play(){
+      const c=ctx(); stop();
+      tracks.forEach(tr=>{
+        if(!tr.buffer||tr.mute) return;
+        const source=c.createBufferSource(), gain=c.createGain(), pan=c.createStereoPanner();
+        source.buffer=tr.buffer; source.detune.value=tr.detune;
+        gain.gain.value=tr.volume; pan.pan.value=tr.pan;
+        source.connect(gain).connect(pan).connect(c.destination);
+        source.start(); sources.push(source);
+      });
+      if(sources.length){
+        playing=true; $("#playBtn").textContent="Ⅱ";
+        sources[sources.length-1].onended=()=>{if(playing){playing=false;$("#playBtn").textContent="▶"}};
+      }else toast("Add or import audio first");
+    }
+    $("#addBtn").onclick=()=>addTrack();
+    $("#importBtn").onclick=()=>{fileTarget=null;$("#fileInput").click()};
+    $("#fileInput").onchange=e=>{loadFiles([...e.target.files],fileTarget);e.target.value="";fileTarget=null};
+    $("#playBtn").onclick=()=>playing?stop():play();
+    $("#stopBtn").onclick=stop;
+    $("#bpm").onchange=e=>e.target.value=Math.max(40,Math.min(240,+e.target.value||120));
+    $("#recordBtn").onclick=async()=>{
+      if(mediaRecorder&&mediaRecorder.state==="recording"){
+        mediaRecorder.stop(); $("#recordBtn").textContent="● Record"; return;
+      }
+      try{
+        ctx(); recStream=await navigator.mediaDevices.getUserMedia({audio:true}); recChunks=[];
+        mediaRecorder=new MediaRecorder(recStream);
+        mediaRecorder.ondataavailable=e=>{if(e.data.size)recChunks.push(e.data)};
+        mediaRecorder.onstop=async()=>{
+          try{
+            const blob=new Blob(recChunks,{type:mediaRecorder.mimeType||"audio/webm"});
+            const buffer=await ctx().decodeAudioData(await blob.arrayBuffer());
+            addTrack("Vocal take",buffer); toast("Recording added");
+          }catch(e){toast("Could not process recording")}
+          recStream.getTracks().forEach(track=>track.stop());
+        };
+        mediaRecorder.start(); $("#recordBtn").textContent="■ Stop recording"; toast("Recording… allow microphone access");
+      }catch(e){toast("Microphone permission is needed to record")}
+    };
+    function openDB(){
+      return new Promise((resolve,reject)=>{
+        const request=indexedDB.open(dbName,1);
+        request.onupgradeneeded=()=>request.result.createObjectStore("projects");
+        request.onsuccess=()=>resolve(request.result);
+        request.onerror=()=>reject(request.error);
+      });
+    }
+    async function bufferToBlob(buffer){
+      const channels=[]; for(let c=0;c<buffer.numberOfChannels;c++)channels.push(buffer.getChannelData(c));
+      const length=buffer.length, rate=buffer.sampleRate, bytes=44+length*channels.length*2;
+      const ab=new ArrayBuffer(bytes), v=new DataView(ab);
+      const str=(offset,text)=>{for(let i=0;i<text.length;i++)v.setUint8(offset+i,text.charCodeAt(i))};
+      str(0,"RIFF"); v.setUint32(4,bytes-8,true); str(8,"WAVE"); str(12,"fmt ");
+      v.setUint32(16,16,true); v.setUint16(20,1,true); v.setUint16(22,channels.length,true);
+      v.setUint32(24,rate,true); v.setUint32(28,rate*channels.length*2,true);
+      v.setUint16(32,channels.length*2,true); v.setUint16(34,16,true); str(36,"data"); v.setUint32(40,bytes-44,true);
+      let offset=44;
+      for(let i=0;i<length;i++)for(let c=0;c<channels.length;c++){
+        const sample=Math.max(-1,Math.min(1,channels[c][i]));
+        v.setInt16(offset,sample<0?sample*32768:sample*32767,true); offset+=2;
+      }
+      return new Blob([ab],{type:"audio/wav"});
+    }
+    async function saveProject(){
+      try{
+        const db=await openDB();
+        const payload={bpm:$("#bpm").value,tracks:[]};
+        for(const track of tracks){
+          payload.tracks.push({id:track.id,name:track.name,detune:track.detune,volume:track.volume,pan:track.pan,mute:track.mute,buffer:track.buffer?await bufferToBlob(track.buffer):null});
+        }
+        await new Promise((resolve,reject)=>{
+          const tx=db.transaction("projects","readwrite");
+          tx.objectStore("projects").put(payload,"current");
+          tx.oncomplete=resolve; tx.onerror=()=>reject(tx.error);
+        });
+        toast("Project saved on this device");
+      }catch(e){toast("Save failed in this browser")}
+    }
+    async function loadProject(){
+      try{
+        const db=await openDB();
+        const payload=await new Promise((resolve,reject)=>{
+          const request=db.transaction("projects").objectStore("projects").get("current");
+          request.onsuccess=()=>resolve(request.result); request.onerror=()=>reject(request.error);
+        });
+        if(!payload) return;
+        tracks=[];
+        for(const track of payload.tracks){
+          const buffer=track.buffer?await decode(track.buffer):null;
+          tracks.push({...track,buffer});
+        }
+        $("#bpm").value=payload.bpm||120; render(); toast("Project restored");
+      }catch(e){toast("Could not restore project")}
+    }
+    $("#saveBtn").onclick=saveProject;
+    if("serviceWorker" in navigator) window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+    loadProject();
+  </script>
+</body>
+</html>
